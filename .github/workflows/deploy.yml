@@ -2,13 +2,19 @@ name: SPSAeries
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
+    paths:
+      - 'SPSAeries/**'
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'SPSAeries/**'
 
 env:
   major: 0
   minor: 3
   patch: ${{ github.run_number }}
-  buildVer: 0.3.${{ github.run_number }}
 
 jobs:
   test:
@@ -16,12 +22,12 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
     - name: Run Build Script
       env:
-        buildVer: ${{ env.buildVer }}
-      run: pwsh -File ./build.ps1
+        buildVer: 0.3.${{ github.run_number }}
+      run: pwsh -File ./build.ps1 -BuildVersion "0.3.${{ github.run_number }}"
 
     - name: Run Pester tests
       shell: pwsh
@@ -31,7 +37,7 @@ jobs:
         Invoke-Pester -Script "./Tests/*.Tests.ps1" -OutputFile "test-results.xml" -OutputFormat NUnitXml
 
     - name: Publish test results
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v4
       with:
         name: test-results
         path: test-results.xml
@@ -47,8 +53,8 @@ jobs:
   
       - name: Run build script
         env:
-          buildVer: ${{ env.buildVer }}
-        run: pwsh -File ./build.ps1
+          buildVer: 0.3.${{ github.run_number }}
+        run: pwsh -File ./build.ps1 -BuildVersion "0.3.${{ github.run_number }}"
     
       - name: Install dependencies
         shell: pwsh
