@@ -8,7 +8,7 @@ SPSAeries is a PowerShell module developed by Shasta Union High School District 
 
 This module is designed to address specific needs and design gaps in the official Aeries API and PowerShell module, providing additional functionality and improved workflows for Aeries SIS administration. Redundant commands have been removed to focus on extending and enhancing the official module's capabilities.
 
-## Latest Updates (v0.3.1) - PreRelease
+## Latest Updates (v0.3.5) - PreRelease
 - Refactored `Get-SPSAeriesDistrictAssetTitle` query function
   - Previous version would return soft-deleted items (DEL = 1) from Aeries SQL server and would overwrite active items as the last returned object
   - Dependent modules/scripts (SPSAeriesAssetSync) would not run correctly as they were unable to pul active titles when deactivated titles took precedent
@@ -129,7 +129,7 @@ Update 7/22/25: Built out functions to interact with Aeries District Assets. In 
 
 ## Changelog
 
-### v0.3.1 (2026-12-1)
+### v0.3.5 (2026-12-1)
 - `New-SPSAeriesConfiguration` had mistakenly been erased from branch, readded
 - `Get-SPSAeriesDistrictAssetTitle` had a bug that would return inactive objects (DEL = 1) from the SQL query. Updated to return only active titles
 - Improved functionality for modules requiring district assets (SPSAeriesAssetSync)
