@@ -7,7 +7,8 @@ Function New-SPSAeriesConfiguration {
     .EXAMPLE
         New-SPSAeriesConfiguration
         Start the process of setting config. Follow prompts.
-    .PARAMETER
+    .PARAMETER Name
+        The name of the configuration to create
     .INPUTS
     .OUTPUTS
     .NOTES
