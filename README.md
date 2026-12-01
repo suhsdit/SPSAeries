@@ -8,7 +8,12 @@ SPSAeries is a PowerShell module developed by Shasta Union High School District 
 
 This module is designed to address specific needs and design gaps in the official Aeries API and PowerShell module, providing additional functionality and improved workflows for Aeries SIS administration. Redundant commands have been removed to focus on extending and enhancing the official module's capabilities.
 
-## Latest Updates (v0.3.0)
+## Latest Updates (v0.3.1) - PreRelease
+- Refactored `Get-SPSAeriesDistrictAssetTitle` query function
+  - Previous version would return soft-deleted items (DEL = 1) from Aeries SQL server and would overwrite active items as the last returned object
+  - Dependent modules/scripts (SPSAeriesAssetSync) would not run correctly as they were unable to pul active titles when deactivated titles took precedent
+  - Now only returns active Asset Titles and ignores deleted titles, improving functionality and bringing the output inline with expected behavior
+## Previous Updates (v0.3.0)
 
 ### New Features
 - Added `Invoke-SPSAeriesSqlQueryToSftp` function for SQL query execution with SFTP upload
@@ -115,7 +120,7 @@ Set-SPSAeriesConfiguration -ConfigName "Production"
 
 **To Do**
 
-Update 7/22: Built out functions to interact with Aeries District Assets. In my limited testing, everything appears to work as expected. Need to build out help more on those commands.
+Update 7/22/25: Built out functions to interact with Aeries District Assets. In my limited testing, everything appears to work as expected. Need to build out help more on those commands.
 
 - Add more examples to documentation
 - Expand test coverage
@@ -123,6 +128,11 @@ Update 7/22: Built out functions to interact with Aeries District Assets. In my 
 - Add transaction support for batch operations
 
 ## Changelog
+
+### v0.3.1 (2026-12-1)
+- `New-SPSAeriesConfiguration` had mistakenly been erased from branch, readded
+- `Get-SPSAeriesDistrictAssetTitle` had a bug that would return inactive objects (DEL = 1) from the SQL query. Updated to return only active titles
+- Improved functionality for modules requiring district assets (SPSAeriesAssetSync)
 
 ### v0.3.0 (2025-05-22)
 - Added `Invoke-SPSAeriesSqlQueryToSftp` function for SQL query execution with SFTP upload
