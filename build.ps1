@@ -1,5 +1,6 @@
 param(
     [string]$BuildVersion,
+    [string]$Prerelease,
     [switch]$Local,
     [switch]$IncrementVersion,
     [switch]$Test
@@ -29,10 +30,12 @@ function Update-FunctionsToExport {
             
             Write-Host "  📋 Found $($functionFiles.Count) functions: $($functionFiles.BaseName -join ', ')" -ForegroundColor Gray
             return $updatedContent
-        } else {
+        }
+        else {
             Write-Host "  ⚠️  No .ps1 files found in Public folder" -ForegroundColor Yellow
         }
-    } else {
+    }
+    else {
         Write-Host "  ⚠️  Public folder not found: $PublicFolderPath" -ForegroundColor Yellow
     }
     
@@ -78,17 +81,20 @@ if ($Local) {
             if ($currentVersionString -eq '<ModuleVersion>' -or $currentVersionString -eq '') {
                 $newVersion = "1.0.1"
                 Write-Host "  📋 No existing version found, using $newVersion for local testing" -ForegroundColor Gray
-            } else {
+            }
+            else {
                 try {
                     $currentVersion = [System.Version]$currentVersionString
                     $newVersion = [System.Version]::new($currentVersion.Major, $currentVersion.Minor, ($currentVersion.Build + 1))
                     Write-Host "  📋 Testing with incremented version: $newVersion" -ForegroundColor Gray
-                } catch {
+                }
+                catch {
                     $newVersion = "1.0.1"
                     Write-Host "  ⚠️  Could not parse version '$currentVersionString', using $newVersion for testing" -ForegroundColor Yellow
                 }
             }
-        } else {
+        }
+        else {
             $newVersion = "1.0.1"
             Write-Host "  📋 No ModuleVersion found, using $newVersion for testing" -ForegroundColor Gray
         }
@@ -96,11 +102,13 @@ if ($Local) {
         # Update version in build copy
         $content = $content -replace "ModuleVersion\s*=\s*'[^']*'", "ModuleVersion = '$newVersion'"
         $content | Set-Content $buildManifestPath
-    } else {
+    }
+    else {
         # For testing without version increment, still need to handle placeholder
         if ($content -match "ModuleVersion\s*=\s*'<ModuleVersion>'") {
             Write-Host "📦 Setting default version for testing..." -ForegroundColor Yellow
             $content = $content -replace "ModuleVersion\s*=\s*'<ModuleVersion>'", "ModuleVersion = '1.0.0'"
+            $content = $content -replace '<Prerelease>', ''
             $content | Set-Content $buildManifestPath
             Write-Host "  📋 Using default version 1.0.0 for testing" -ForegroundColor Gray
         }
@@ -129,7 +137,8 @@ if ($Local) {
                 # Show function parameters
                 $params = (Get-Command Get-SPSAeriesAttendanceCalendar).Parameters.Keys
                 Write-Host "  📋 Available parameters: $($params -join ', ')" -ForegroundColor Gray
-            } else {
+            }
+            else {
                 Write-Host "❌ Get-SPSAeriesAttendanceCalendar function not found" -ForegroundColor Red
             }
             
@@ -144,7 +153,8 @@ if ($Local) {
             try {
                 Test-ModuleManifest $buildManifestPath -ErrorAction Stop | Out-Null
                 Write-Host "✅ Module manifest is valid" -ForegroundColor Green
-            } catch {
+            }
+            catch {
                 Write-Host "❌ Module manifest validation failed: $_" -ForegroundColor Red
             }
         }
@@ -153,7 +163,8 @@ if ($Local) {
         Write-Host "💡 Test example: Get-SPSAeriesAttendanceCalendar -SchoolCode 13 -Verbose" -ForegroundColor Cyan
         Write-Host "💡 Original source code unchanged" -ForegroundColor Green
         Write-Host "💡 Build directory: $buildDir (git ignored)" -ForegroundColor Green
-    } catch {
+    }
+    catch {
         Write-Host "❌ Failed to import module: $_" -ForegroundColor Red
         Write-Host "Error details: $($_.Exception.Message)" -ForegroundColor Red
         exit 1
@@ -170,6 +181,7 @@ Get-ChildItem Env: | ForEach-Object { "$($_.Name): $($_.Value)" }
 "End of environment variables"
 
 $buildVersion = $BuildVersion ?? $env:buildVer
+$prereleaseTag = $Prerelease ?? $env:prereleaseTag
 if (-not $buildVersion) {
     Write-Error "Build version not specified. Use -BuildVersion parameter or set env:buildVer"
     exit 1
@@ -181,10 +193,11 @@ if (-not $buildVersion) {
 
 #Update-Metadata -Path $manifestPath -PropertyName ModuleVersion -Value $buildVersion
 
-# Update build version in manifest
-Write-Host "📦 Updating version to $buildVersion..." -ForegroundColor Yellow
+Write-Host "📦 Updating version to $buildVersion (Prerelease: '$prereleaseTag')..." -ForegroundColor Yellow
 $manifestContent = Get-Content -Path $manifestPath -Raw
-$manifestContent = $manifestContent -replace "ModuleVersion\s*=\s*'[^']*'", "ModuleVersion = '$buildVersion'"
+$manifestContent = $manifestContent -replace '<ModuleVersion>', $buildVersion
+$manifestContent = $manifestContent -replace '<Prerelease>', $prereleaseTag  # <-- 4. Inject tag (or '')
+$manifestContent | Set-Content -Path $manifestPath
 
 # Auto-populate FunctionsToExport from Public folder for CI/CD
 $publicFuncFolderPath = Join-Path -Path $PSScriptRoot -ChildPath "$moduleName/Public"
